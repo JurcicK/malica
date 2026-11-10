@@ -135,7 +135,6 @@ export async function POST(request: Request) {
       const { data: overlappingOffer, error: overlappingOfferError } = await supabase
         .from('weekly_offers')
         .select('id,starts_on,ends_on')
-        .eq('is_active', true)
         .lte('starts_on', endsOn)
         .gte('ends_on', startsOn)
         .limit(1)
@@ -587,7 +586,16 @@ export async function POST(request: Request) {
       weeklyOffers: appData.weeklyOffers,
       orders: appData.orders,
     })
-  } catch {
+  } catch (error) {
+    const message = error instanceof Error ? error.message : ''
+
+    if (message.includes('weekly_offer_overlap')) {
+      return NextResponse.json(
+        { error: 'Za izbrano obdobje že obstaja teden ponudbe.' },
+        { status: 409 }
+      )
+    }
+
     return NextResponse.json({ error: 'Saving weekly offer failed.' }, { status: 500 })
   }
 }

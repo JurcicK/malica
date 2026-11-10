@@ -461,6 +461,7 @@ export default function Home() {
   const [pendingAdminOrderRemoval, setPendingAdminOrderRemoval] = useState<AdminOrderRemoval | null>(null)
   const [isSavingOrder, setIsSavingOrder] = useState(false)
   const [isConfirmingNewWeek, setIsConfirmingNewWeek] = useState(false)
+  const [isCreatingNewWeek, setIsCreatingNewWeek] = useState(false)
   const [newWeekStart, setNewWeekStart] = useState(addDaysToIsoDate(new Date().toISOString().slice(0, 10), 7))
   const [newWeekSource, setNewWeekSource] = useState('')
   const [copyAlwaysAvailableToNewWeek, setCopyAlwaysAvailableToNewWeek] = useState(true)
@@ -1418,6 +1419,11 @@ export default function Home() {
   }
 
   const createNewWeek = async () => {
+    if (isCreatingNewWeek) {
+      return
+    }
+
+    setIsCreatingNewWeek(true)
     setIsConfirmingNewWeek(false)
 
     try {
@@ -1441,7 +1447,8 @@ export default function Home() {
       })
 
       if (!response.ok) {
-        setMessage('Ustvarjanje novega tedna ni uspelo.')
+        const data = (await response.json().catch(() => null)) as { error?: string } | null
+        setMessage(data?.error ?? 'Ustvarjanje novega tedna ni uspelo.')
         return
       }
 
@@ -1472,6 +1479,8 @@ export default function Home() {
       setMessage('Novi teden je ustvarjen in objavljen. Trenutni teden ostane viden, dokler ne poteče.')
     } catch {
       setMessage('Ustvarjanje novega tedna ni uspelo.')
+    } finally {
+      setIsCreatingNewWeek(false)
     }
   }
 
@@ -2927,9 +2936,10 @@ export default function Home() {
           {isConfirmingNewWeek ? (
             <ConfirmModal
               title="Potrdi nov teden"
-              body={`To bo ustvarilo nov aktiven teden od ${newWeekStart} do ${addDaysToIsoDate(newWeekStart, 4)}. Trenutni teden se bo skril uporabnikom. Nadaljujem?`}
+              body={`To bo ustvarilo nov aktiven teden od ${newWeekStart} do ${addDaysToIsoDate(newWeekStart, 5)}. Trenutni teden se bo skril uporabnikom. Nadaljujem?`}
               cancelLabel={t.cancel}
-              confirmLabel="Ustvari nov teden"
+              confirmLabel={isCreatingNewWeek ? 'Ustvarjam...' : 'Ustvari nov teden'}
+              isConfirming={isCreatingNewWeek}
               onCancel={() => setIsConfirmingNewWeek(false)}
               onConfirm={() => {
                 void createNewWeek()
@@ -3812,9 +3822,10 @@ export default function Home() {
         {isConfirmingNewWeek ? (
           <ConfirmModal
             title="Potrdi nov teden"
-            body={`To bo ustvarilo nov aktiven teden od ${newWeekStart} do ${addDaysToIsoDate(newWeekStart, 4)}. Trenutni teden se bo skril uporabnikom. Nadaljujem?`}
+              body={`To bo ustvarilo nov aktiven teden od ${newWeekStart} do ${addDaysToIsoDate(newWeekStart, 5)}. Trenutni teden se bo skril uporabnikom. Nadaljujem?`}
             cancelLabel={t.cancel}
-            confirmLabel="Ustvari nov teden"
+              confirmLabel={isCreatingNewWeek ? 'Ustvarjam...' : 'Ustvari nov teden'}
+              isConfirming={isCreatingNewWeek}
             onCancel={() => setIsConfirmingNewWeek(false)}
             onConfirm={() => {
               void createNewWeek()
