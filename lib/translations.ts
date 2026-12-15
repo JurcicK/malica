@@ -54,6 +54,7 @@ type TranslationTree = {
   cutoffAt: string
   orderingClosed: string
   orderingOpen: string
+  missingOrdersReminder: string
   orderSaved: string
   dayLockedMessage: string
   enterMealTitle: string
@@ -128,6 +129,7 @@ export const translations: Record<Language, TranslationTree> = {
     cutoffAt: 'Zaklep ob',
     orderingClosed: 'Naročanje za ta dan je zaprto.',
     orderingOpen: 'Naročanje za ta dan je še odprto.',
+    missingOrdersReminder: 'Opomnik: za te dneve še nisi prijavljen na malico.',
     orderSaved: 'Malica za {day} je shranjena.',
     dayLockedMessage: '{day} je po {hour}. uri že zaklenjena.',
     enterMealTitle: 'Vnesi naziv jedi.',
@@ -200,6 +202,7 @@ export const translations: Record<Language, TranslationTree> = {
     cutoffAt: 'Cutoff at',
     orderingClosed: 'Ordering for this day is closed.',
     orderingOpen: 'Ordering for this day is still open.',
+    missingOrdersReminder: 'Reminder: you haven\'t ordered a meal for these days yet.',
     orderSaved: 'Meal for {day} has been saved.',
     dayLockedMessage: '{day} is already locked after {hour}:00.',
     enterMealTitle: 'Enter a meal title.',
@@ -272,6 +275,7 @@ export const translations: Record<Language, TranslationTree> = {
     cutoffAt: 'Блокування о',
     orderingClosed: 'Замовлення на цей день закрите.',
     orderingOpen: 'Замовлення на цей день ще відкрите.',
+    missingOrdersReminder: 'Нагадування: ви ще не замовили обід на ці дні.',
     orderSaved: 'Страву на {day} збережено.',
     dayLockedMessage: '{day} уже закрито після {hour}:00.',
     enterMealTitle: 'Введи назву страви.',
@@ -344,6 +348,7 @@ export const translations: Record<Language, TranslationTree> = {
     cutoffAt: 'Zakljucavanje u',
     orderingClosed: 'Narucivanje za taj dan je zatvoreno.',
     orderingOpen: 'Narucivanje za taj dan je jos otvoreno.',
+    missingOrdersReminder: 'Podsjetnik: za ove dane jos nisi prijavljen na obrok.',
     orderSaved: 'Obrok za {day} je sacuvan.',
     dayLockedMessage: '{day} je nakon {hour}:00 vec zakljucan.',
     enterMealTitle: 'Unesi naziv jela.',

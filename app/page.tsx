@@ -734,6 +734,35 @@ export default function Home() {
   const adminTopMeal = [...adminBreakdown].sort((a, b) => b.people.length - a.people.length)[0]
   const adminScopeLabel = `${getLocalizedText(selectedOfferDay.label, language)} - ${getMealPeriodLabel(activeMealPeriod, language)}`
   const adminManualOrderUsers = adminEligibleEmployees.filter((user) => user.id !== loggedInUser?.id)
+  const adminMissingEmployees = adminEligibleEmployees
+    .filter((user) => !orders[selectedOfferDay.date]?.[user.id]?.[activeMealPeriod])
+    .sort((a, b) => {
+      const departmentCompare = normalizeDepartmentName(a.department).localeCompare(
+        normalizeDepartmentName(b.department),
+        'sl'
+      )
+      return departmentCompare || a.fullName.localeCompare(b.fullName, 'sl')
+    })
+  const employeeMissingOrders =
+    loggedInUser?.role === 'employee'
+      ? visibleOfferDays.flatMap((day) =>
+          getAvailableMealPeriods(day.date, loggedInUser)
+            .filter((period) => {
+              const cutoff = getCutoffTimeForDay(day.date, period, weeklyOffer)
+              return (
+                !isLocked(day.date, cutoff, now) &&
+                getVisibleItemsForDay(day, period).length > 0 &&
+                !orders[day.date]?.[loggedInUser.id]?.[period]
+              )
+            })
+            .map((period) => ({
+              date: day.date,
+              label: day.label,
+              period,
+              cutoff: getCutoffTimeForDay(day.date, period, weeklyOffer),
+            }))
+        )
+      : []
   const selectedManualOrder = manualOrderUserId
     ? orders[selectedOfferDay.date]?.[manualOrderUserId]?.[activeMealPeriod]
     : undefined
@@ -2304,6 +2333,40 @@ export default function Home() {
                         </p>
                       </div>
                     </div>
+
+                    <div className="mt-5 rounded-[1.2rem] border border-rose-200 bg-rose-50/70 p-4">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-rose-800">
+                          Še niso prijavljeni ({adminMissingEmployees.length})
+                        </p>
+                        <p className="text-xs text-rose-800/80">
+                          Klik na ime ga izbere za ročni vnos prijave.
+                        </p>
+                      </div>
+                      {adminMissingEmployees.length === 0 ? (
+                        <p className="mt-3 text-sm text-emerald-800">Vsi so prijavljeni za ta dan in termin.</p>
+                      ) : (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {adminMissingEmployees.map((user) => (
+                            <button
+                              key={user.id}
+                              type="button"
+                              onClick={() => setManualOrderUserId(user.id)}
+                              className={`rounded-full border px-3 py-1.5 text-sm font-semibold transition ${
+                                manualOrderUserId === user.id
+                                  ? 'border-rose-400 bg-white text-rose-900'
+                                  : 'border-rose-200 bg-white/80 text-rose-800 hover:bg-white'
+                              }`}
+                            >
+                              {user.fullName}
+                              <span className="ml-1.5 text-xs font-medium text-rose-700/70">
+                                {normalizeDepartmentName(user.department)}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
                   <section className="grid gap-5 xl:grid-cols-[280px_minmax(0,1fr)]">
@@ -3121,6 +3184,30 @@ export default function Home() {
           </aside>
 
           <div className="space-y-6">
+            {employeeMissingOrders.length > 0 ? (
+              <section className="rounded-[1.6rem] border border-rose-200 bg-rose-50 p-4 sm:p-5">
+                <p className="text-sm font-semibold text-rose-900">{t.missingOrdersReminder}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {employeeMissingOrders.map((entry) => (
+                    <button
+                      key={`${entry.date}-${entry.period}`}
+                      type="button"
+                      onClick={() => {
+                        setSelectedDay(entry.date)
+                        setSelectedMealPeriod(entry.period)
+                      }}
+                      className="rounded-full border border-rose-200 bg-white px-3 py-1.5 text-sm font-semibold text-rose-800 transition hover:border-rose-400"
+                    >
+                      {getLocalizedText(entry.label, language)}
+                      {departmentMealPeriods.length > 1 ? ` - ${getMealPeriodLabel(entry.period, language)}` : ''}
+                      <span className="ml-1.5 text-xs font-medium text-rose-700/80">
+                        {t.cutoffAt} {formatCutoffTime(entry.cutoff)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
             <section className="glass-panel rounded-[2rem] p-5 sm:p-6">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div>
