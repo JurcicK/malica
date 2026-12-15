@@ -52,3 +52,25 @@ V Vercelu nastavi:
 - `MYMEMORY_EMAIL`
 
 Na Vercelu ne nastavljaj `SUPABASE_ALLOW_INSECURE_TLS`, ker je ta lokalni workaround samo za razvojno okolje.
+
+## SMS opomniki za neprijavljene
+
+Vsak delovni dan ob 9.30 app poišče zaposlene, ki še nimajo dopoldanske malice, in jim pošlje SMS prek starega Android telefona z aplikacijo [SMS Gateway for Android](https://github.com/capcom6/android-sms-gateway) (način Cloud Server).
+
+1. V Supabase SQL editorju zaženi `supabase/add_sms_reminders.sql` (doda stolpec `users.phone` in tabelo `sms_reminder_log`).
+2. V tabeli `users` vpiši telefonske številke v obliki `+38641123456`.
+3. Na Vercelu nastavi:
+   - `CRON_SECRET` (poljubno dolgo naključno geslo)
+   - `SMS_GATEWAY_USERNAME`, `SMS_GATEWAY_PASSWORD` (iz aplikacije na telefonu, razdelek Cloud Server)
+   - `SMS_TEST_PHONE` (tvoja številka za test)
+   - `REMINDER_MODE` = `dry-run`, `test` ali `live`
+4. Ročni preizkus (ob katerikoli uri doda `force=1`):
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" "https://<domena>/api/reminders?force=1"            # samo seznam
+curl -H "Authorization: Bearer $CRON_SECRET" "https://<domena>/api/reminders?force=1&mode=test"  # SMS samo na SMS_TEST_PHONE
+```
+
+5. Ko test deluje, nastavi `REMINDER_MODE=live` in v Supabase vključi urnik (zakomentiran del na koncu SQL datoteke).
+
+Prisotnost iz Codeksa še ni povezana (`lib/presence.ts`), zato zdaj seznam vsebuje vse aktivne zaposlene brez prijave. Isti dan nihče ne dobi dveh SMS-ov.
